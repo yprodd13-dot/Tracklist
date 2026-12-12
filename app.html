@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Library · Tracklist</title>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body class="app">
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <aside class="sidebar glass" aria-label="Library navigation">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><span class="brand-word">TRACKLIST</span></a>
+    <nav class="side-nav">
+      <a href="#/" data-nav="root"><span class="ic" data-icon="layers"></span>Library</a>
+      <a href="#/pinned" data-nav="pinned"><span class="ic" data-icon="pin"></span>Pinned</a>
+      <a href="#/saved" data-nav="saved"><span class="ic" data-icon="star"></span>Saved</a>
+      <a href="#/activity" data-nav="activity"><span class="ic" data-icon="bell"></span>Activity<em class="badge" id="unreadBadge" hidden></em></a>
+    </nav>
+    <div class="usage glass-inset" id="usage"></div>
+    <div class="me" id="me"></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu"><span class="ic" data-icon="layers"></span></button>
+      <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+      <div class="top-tools">
+        <label class="search glass-inset"><span class="ic" data-icon="search"></span>
+          <input id="search" type="search" placeholder="Search your library" aria-label="Search your library"></label>
+        <select id="sort" class="select-pill" aria-label="Sort">
+          <option value="recent">Recent</option><option value="name">A to Z</option><option value="plays">Most played</option>
+        </select>
+      </div>
+    </header>
+    <section id="view" class="view" aria-live="polite"></section>
+  </main>
+
+  <button class="fab" id="fab" aria-label="Create a project or folder"><span class="fab-plus"></span></button>
+  <input type="file" id="coverInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+  <input type="file" id="trackInput" accept=".mp3,.wav,.mid,.midi,audio/mpeg,audio/wav,audio/midi" multiple hidden>
+  <input type="file" id="versionInput" accept=".mp3,.wav,.mid,.midi,audio/mpeg,audio/wav,audio/midi" hidden>
+
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

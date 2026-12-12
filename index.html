@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tracklist: your unreleased music, organised</title>
+  <meta name="description" content="Upload beats, stems and MIDI. Organise projects and folders, share private, public or password-protected links, and play before you download.">
+  <meta property="og:title" content="Tracklist">
+  <meta property="og:description" content="Your unreleased music, organised.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body class="welcome layout-split">
+  <canvas id="scene" class="scene" aria-hidden="true"></canvas>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="announce" data-bind="announcement" hidden></div>
+
+  <header class="capsule-nav">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><span class="brand-word">TRACKLIST</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#library">Library</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-signin" data-auth="signin">Sign in</button>
+      <button class="nav-cta" data-auth="signup">Get started</button>
+      <a class="nav-cta" data-when="in" href="app.html" hidden>Open library</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="sticker"><span class="sticker-dot" aria-hidden="true"></span><span data-bind="tagline"></span></p>
+          <h1 class="chrome-word" data-bind="title"></h1>
+          <p class="hero-sub" data-bind="subtitle"></p>
+          <div class="hero-ctas">
+            <button class="cta-jelly" data-auth="signup" data-when="out"><span data-bind="ctaPrimary"></span><b aria-hidden="true">↗</b></button>
+            <a class="cta-jelly" data-when="in" href="app.html" hidden><span>Open your library</span><b aria-hidden="true">↗</b></a>
+            <a class="cta-frost" href="#how" data-bind="ctaSecondary"></a>
+          </div>
+        </div>
+        <aside class="np-card" aria-hidden="true">
+          <div class="np-art"></div>
+          <div class="np-body">
+            <span class="np-label">now playing</span>
+            <b>cold room 140bpm</b>
+            <div class="np-wave"></div>
+            <div class="np-row"><span class="np-lock">Password link</span><span>1:42 / 3:08</span></div>
+          </div>
+        </aside>
+      </div>
+      <div class="marquee" aria-hidden="true"><div class="marquee-track">
+        <span>.mp3</span><i></i><span>.wav</span><i></i><span>.midi</span><i></i><span>private</span><i></i><span>public</span><i></i><span>password</span><i></i><span>pinned</span><i></i><span>saved</span><i></i>
+        <span>.mp3</span><i></i><span>.wav</span><i></i><span>.midi</span><i></i><span>private</span><i></i><span>public</span><i></i><span>password</span><i></i><span>pinned</span><i></i><span>saved</span><i></i>
+      </div></div>
+    </section>
+
+    <section class="shelf-section" id="library">
+      <div class="section-head">
+        <h2 data-bind="showcaseTitle"></h2>
+        <p class="muted" data-bind="showcaseText"></p>
+      </div>
+      <div class="shelf-stage"><div class="shelf" id="showcaseRail"></div></div>
+    </section>
+
+    <section class="features" id="features">
+      <h2 data-bind="featuresTitle"></h2>
+      <div class="bento" id="featureGrid"></div>
+    </section>
+
+    <section class="how" id="how">
+      <h2 data-bind="stepsTitle"></h2>
+      <ol class="steps" id="steps"></ol>
+    </section>
+
+    <section class="pricing" id="pricing">
+      <div class="plan plan-free">
+        <h3 data-bind="freeTitle"></h3>
+        <p class="plan-price">£0</p>
+        <p data-bind="freeText"></p>
+        <button class="cta-frost" data-auth="signup" data-when="out">Create a free account</button>
+      </div>
+      <div class="plan plan-premium">
+        <span class="orb orb-a" aria-hidden="true"></span><span class="orb orb-b" aria-hidden="true"></span>
+        <h3 data-bind="premiumTitle"></h3>
+        <p class="plan-price">Unlimited</p>
+        <p data-bind="premiumText"></p>
+        <p class="plan-note" data-bind="premiumNote"></p>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <h2>Your next link is one drag away.</h2>
+      <button class="cta-chrome" data-auth="signup" data-when="out">Make your Tracklist</button>
+      <a class="cta-chrome" data-when="in" href="app.html" hidden>Back to your library</a>
+    </section>
+  </main>
+
+  <footer class="footer"><span class="brand-mark sm" aria-hidden="true"></span><span data-bind="footerText"></span></footer>
+  <script type="module" src="assets/js/welcome.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reset password · Tracklist</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="share-page">
+  <div class="bg-glow" aria-hidden="true"></div>
+  <main class="share-main">
+    <form class="gate glass" id="f">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <h1>New password</h1>
+      <label class="field"><span>Password</span><input name="pw" type="password" minlength="6" autocomplete="new-password" required></label>
+      <p class="form-error" role="alert"></p>
+      <button class="btn-gradient btn-block"><span>Save password</span></button>
+    </form>
+  </main>
+  <script type="module">
+    import { sb, errText } from './assets/js/supa.js';
+    const f = document.getElementById('f');
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const { error } = await sb.auth.updateUser({ password: f.pw.value });
+      if (error) { f.querySelector('.form-error').textContent = errText(error); return; }
+      location.href = 'app.html';
+    };
+  </script>
+</body>
+</html>

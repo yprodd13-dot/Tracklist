@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Not found · Tracklist</title>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="share-page">
+  <div class="bg-glow" aria-hidden="true"></div>
+  <main class="share-main">
+    <div class="gate glass">
+      <div class="vinyl sm spin"><div class="vinyl-disc"><div class="vinyl-label"></div></div></div>
+      <h1>This page skipped</h1>
+      <p class="muted">The address doesn’t exist. Head back to Tracklist.</p>
+      <a class="btn-gradient" id="home" href="./"><span>Go home</span></a>
+    </div>
+  </main>
+  <script>
+    // GitHub Pages project sites live under /REPO-NAME/, so point "home" there.
+    const seg = location.pathname.split('/').filter(Boolean)[0];
+    if (location.hostname.endsWith('github.io') && seg) document.getElementById('home').href = '/' + seg + '/';
+  </script>
+</body>
+</html>
