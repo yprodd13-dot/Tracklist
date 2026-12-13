@@ -3,6 +3,8 @@ import { FREE_TRACK_LIMIT, MAX_FILE_MB } from './config.js';
 import { icon, esc, toast, modal, confirmDialog, promptDialog, popMenu, tilt, fmtBytes, fmtTime, timeAgo, coverStyle, vinylHTML, folderHTML } from './ui.js';
 import { player, isMidi } from './player.js';
 import { mountVinyl3D } from './vinyl3d.js';
+import { initContent } from './content.js';
+initContent();
 
 const $ = (s, r = document) => r.querySelector(s);
 const st = {
@@ -72,7 +74,7 @@ function renderChrome() {
   $('#goPremium')?.addEventListener('click', premiumModal);
   const name = st.profile?.username || st.user.email;
   $('#me').innerHTML = `<span class="avatar">${esc(name[0]?.toUpperCase() || '?')}</span>
-    <div class="me-text"><b>${esc(name)}</b><span class="muted sm">${esc(st.user.email)}</span></div>
+    <div class="me-text" data-user><b>${esc(name)}</b><span class="muted sm">${esc(st.user.email)}</span></div>
     <button class="icon-btn" id="meMenu" aria-label="Account menu">${icon.more}</button>`;
   $('#meMenu').onclick = (e) => popMenu(e.currentTarget, [
     { label: 'Change producer name', icon: icon.gear, action: renameProfile },
@@ -96,7 +98,7 @@ function premiumModal() {
     body: `<div class="premium-card">
         <span class="plan-shine"></span>
         <h4>Unlimited everything</h4>
-        <p>Free accounts hold up to ${FREE_TRACK_LIMIT} tracks. Premium removes the limit on tracks, projects and folders.</p>
+        <p>Free accounts hold up to ${st.usage.limit || FREE_TRACK_LIMIT} tracks. Premium removes the limit on tracks, projects and folders.</p>
       </div>
       <p class="muted">Premium is switched on by the Tracklist team for now. Send us the email on your account (<b>${esc(st.user.email)}</b>) and we will turn it on.</p>`,
   });
@@ -133,9 +135,9 @@ function route() {
 function renderCrumbs() {
   const v = st.view; const parts = [{ label: 'Library', href: '#/', drop: 'root' }];
   if (v.type === 'folder' || v.type === 'project') {
-    [...ancestors(v.id), byId(v.id)].forEach((it) => parts.push({ label: it.name, href: `#/${it.kind === 'folder' ? 'f' : 'p'}/${it.id}`, drop: it.kind === 'folder' ? it.id : null }));
+    [...ancestors(v.id), byId(v.id)].forEach((it) => parts.push({ user: true, label: it.name, href: `#/${it.kind === 'folder' ? 'f' : 'p'}/${it.id}`, drop: it.kind === 'folder' ? it.id : null }));
   } else if (v.type !== 'root') parts.push({ label: v.type[0].toUpperCase() + v.type.slice(1), href: location.hash });
-  $('#crumbs').innerHTML = parts.map((p, i) => `${i ? '<span class="crumb-sep">/</span>' : ''}<a href="${p.href}" class="crumb" ${p.drop ? `data-drop="${p.drop}"` : ''} ${i === parts.length - 1 ? 'aria-current="page"' : ''}>${esc(p.label)}</a>`).join('');
+  $('#crumbs').innerHTML = parts.map((p, i) => `${i ? '<span class="crumb-sep">/</span>' : ''}<a href="${p.href}" class="crumb" ${p.drop ? `data-drop="${p.drop}"` : ''} ${p.user ? 'data-user' : ''} ${i === parts.length - 1 ? 'aria-current="page"' : ''}>${esc(p.label)}</a>`).join('');
   $('#crumbs').querySelectorAll('[data-drop]').forEach(bindDrop);
 }
 
@@ -163,7 +165,7 @@ function cardHTML(it) {
   return `<article class="card card-${it.kind}" draggable="true" data-id="${it.id}" data-kind="${it.kind}" tabindex="0" aria-label="${esc(it.name)}">
       <div class="card-visual">${visual}</div>
       <div class="card-meta">
-        <div class="card-title"><b>${esc(it.name)}</b>${it.pinned ? `<span class="pin-dot" title="Pinned">${icon.pin}</span>` : ''}</div>
+        <div class="card-title"><b data-user>${esc(it.name)}</b>${it.pinned ? `<span class="pin-dot" title="Pinned">${icon.pin}</span>` : ''}</div>
         <span class="card-sub"><span class="vis vis-${it.visibility}" title="${visLabel(it.visibility)}">${visIcon(it.visibility)}</span>${itemMeta(it)}</span>
       </div>
       <button class="icon-btn card-more" aria-label="Options for ${esc(it.name)}">${icon.more}</button>
@@ -177,8 +179,8 @@ function savedCardHTML(s) {
   return `<article class="card card-${s.kind} card-saved ${s.available ? '' : 'unavailable'}" data-saved="${s.item_id}" tabindex="0" aria-label="${esc(s.name)}">
       <div class="card-visual">${visual}</div>
       <div class="card-meta">
-        <div class="card-title"><b>${esc(s.name)}</b>${s.pinned ? `<span class="pin-dot">${icon.pin}</span>` : ''}</div>
-        <span class="card-sub">${s.available ? `by ${esc(s.owner || 'someone')}` : 'No longer shared'}</span>
+        <div class="card-title"><b data-user>${esc(s.name)}</b>${s.pinned ? `<span class="pin-dot">${icon.pin}</span>` : ''}</div>
+        <span class="card-sub">${s.available ? `by <span data-user>${esc(s.owner || 'someone')}</span>` : 'No longer shared'}</span>
       </div>
       <button class="icon-btn card-more" aria-label="Options for ${esc(s.name)}">${icon.more}</button>
     </article>`;
@@ -309,7 +311,7 @@ function renderRoot() {
   const savedRest = st.saved.filter((s) => !s.pinned);
   const name = st.profile?.username || '';
   $('#view').innerHTML = `
-    <div class="view-head"><div><p class="eyebrow-serif">welcome back${name ? `, ${esc(name)}` : ''}</p><h1>Your library</h1></div>
+    <div class="view-head"><div><p class="eyebrow-serif">welcome back${name ? `<span data-user>, ${esc(name)}</span>` : ''}</p><h1>Your library</h1></div>
       <div class="view-actions"><button class="btn-gradient" data-new="project"><span>New project</span></button><button class="btn-ghost" data-new="folder">${icon.folder}New folder</button></div></div>
     ${pinnedOwn.length || pinnedSaved.length ? `<h2 class="row-title">${icon.pin}Pinned</h2>${grid(sorted(pinnedOwn), pinnedSaved)}` : ''}
     <h2 class="row-title">${icon.layers}Projects & folders</h2>
@@ -327,8 +329,8 @@ function itemHeader(it) {
       <button class="hero-visual" data-act="cover" aria-label="Change picture">${visual}<span class="hero-visual-tip">${icon.image}Change picture</span></button>
       <div class="item-hero-text">
         <p class="eyebrow-serif">${it.kind}</p>
-        <h1>${esc(it.name)}</h1>
-        ${it.description ? `<p class="muted">${esc(it.description)}</p>` : ''}
+        <h1 data-user>${esc(it.name)}</h1>
+        ${it.description ? `<p class="muted" data-user>${esc(it.description)}</p>` : ''}
         <div class="chips">
           <button class="chip vis-chip vis-${it.visibility}" data-act="settings">${visIcon(it.visibility)}${visLabel(it.visibility)}</button>
           <span class="chip">${it.allow_download ? icon.download + 'Downloads on' : icon.lock + 'Listen only'}</span>
@@ -400,7 +402,7 @@ function trackRow(t, i) {
   const midi = v && isMidi(v);
   return `<li class="track ${nowPlaying ? 'now' : ''}" data-track="${t.id}" draggable="true">
       <button class="track-play" aria-label="Play ${esc(t.title)}">${nowPlaying && player.playing ? icon.pause : icon.play}<span class="track-num">${i + 1}</span></button>
-      <div class="track-main"><b class="track-title">${esc(t.title)}</b>
+      <div class="track-main"><b class="track-title" data-user>${esc(t.title)}</b>
         <span class="muted sm">${midi ? `${icon.piano}MIDI` : (v ? (v.mime.includes('wav') ? 'WAV' : 'MP3') : '…')} · ${v ? fmtBytes(v.size_bytes) : ''}</span></div>
       <span class="chip chip-sm">v${t.current_version}</span>
       <span class="track-plays muted sm">${icon.play}${t.play_count || 0}</span>
@@ -463,9 +465,9 @@ function renderSearch() {
   const own = sorted(st.items.filter((i) => i.name.toLowerCase().includes(q)));
   const saved = st.saved.filter((s) => s.name.toLowerCase().includes(q));
   const tr = st.tracks.filter((t) => t.title.toLowerCase().includes(q)).slice(0, 20);
-  $('#view').innerHTML = `<div class="view-head"><div><p class="eyebrow-serif">search</p><h1>“${esc(st.search)}”</h1></div></div>
+  $('#view').innerHTML = `<div class="view-head"><div><p class="eyebrow-serif">search</p><h1 data-user>“${esc(st.search)}”</h1></div></div>
     ${grid(own, saved) || ''}
-    ${tr.length ? `<h2 class="row-title">${icon.disc}Tracks</h2><ul class="search-tracks">${tr.map((t) => `<li><a href="#/p/${t.item_id}">${icon.play}<b>${esc(t.title)}</b><span class="muted sm">in ${esc(byId(t.item_id)?.name || '')}</span></a></li>`).join('')}</ul>` : ''}
+    ${tr.length ? `<h2 class="row-title">${icon.disc}Tracks</h2><ul class="search-tracks">${tr.map((t) => `<li><a href="#/p/${t.item_id}">${icon.play}<b data-user>${esc(t.title)}</b><span class="muted sm">in <span data-user>${esc(byId(t.item_id)?.name || '')}</span></span></a></li>`).join('')}</ul>` : ''}
     ${!own.length && !saved.length && !tr.length ? '<p class="muted pad">No matches.</p>' : ''}`;
   bindCards();
   $('#view').querySelectorAll('.search-tracks a').forEach((a) => a.addEventListener('click', () => { st.search = ''; $('#search').value = ''; }));
@@ -476,7 +478,7 @@ async function renderActivity() {
     ${st.notes.length ? '<button class="btn-ghost" id="clearNotes">Clear all</button>' : ''}</div>
     ${st.notes.length ? `<ul class="activity">${st.notes.map((n) => `
       <li class="note glass ${n.read ? '' : 'unread'}"><span class="note-ic">${icon[n.kind === 'save' ? 'star' : n.kind === 'comment' ? 'chat' : n.kind === 'premium' ? 'sparkle' : 'play']}</span>
-        <div><p>${esc(n.message)}</p><span class="muted sm">${timeAgo(n.created_at)}</span></div>
+        <div><p data-user>${esc(n.message)}</p><span class="muted sm">${timeAgo(n.created_at)}</span></div>
         ${n.item_id && byId(n.item_id) ? `<a class="btn-ghost sm" href="#/${byId(n.item_id).kind === 'folder' ? 'f' : 'p'}/${n.item_id}">Open</a>` : ''}</li>`).join('')}</ul>`
       : empty('All quiet', 'When people play, save or comment on your shared links, it shows up here.', false)}`;
   $('#clearNotes')?.addEventListener('click', async () => {
@@ -587,7 +589,7 @@ async function uploadTracks(it, files) {
   for (const file of files) {
     const row = document.createElement('div');
     row.className = 'upload-row glass-inset';
-    row.innerHTML = `<span class="spinner"></span><b>${esc(file.name)}</b><span class="muted sm">Checking</span>`;
+    row.innerHTML = `<span class="spinner"></span><b data-user>${esc(file.name)}</b><span class="muted sm">Checking</span>`;
     box?.appendChild(row);
     const status = (s) => { row.querySelector('.muted').textContent = s; };
     let trackId = null;
@@ -656,7 +658,7 @@ function versionsModal(it, t) {
     m.body.innerHTML = `<ul class="versions">${vs.map((v) => `
       <li class="${v.version === t.current_version ? 'current' : ''}">
         <span class="chip chip-sm">v${v.version}</span>
-        <div><b>${esc(v.file_name)}</b><span class="muted sm">${fmtBytes(v.size_bytes)} · ${timeAgo(v.created_at)}</span></div>
+        <div><b data-user>${esc(v.file_name)}</b><span class="muted sm">${fmtBytes(v.size_bytes)} · ${timeAgo(v.created_at)}</span></div>
         <button class="icon-btn" data-play="${v.id}" aria-label="Play v${v.version}">${icon.play}</button>
         ${v.version === t.current_version ? '<span class="chip chip-sm chip-on">Current</span>' : `<button class="btn-ghost sm" data-use="${v.id}">Use this</button><button class="icon-btn" data-del="${v.id}" aria-label="Delete v${v.version}">${icon.trash}</button>`}
       </li>`).join('')}</ul>
@@ -691,7 +693,7 @@ async function commentsModal(it, t, atTime = null) {
     player.setComments(t.id, data);
     m.body.innerHTML = `
       ${data.length ? `<ul class="comments">${data.map((c) => `<li><button class="chip chip-sm" data-seek="${c.at_seconds}">${fmtTime(c.at_seconds)}</button>
-          <div><b>${esc(c.author_name)}</b><p>${esc(c.body)}</p><span class="muted sm">${timeAgo(c.created_at)}</span></div>
+          <div data-user><b>${esc(c.author_name)}</b><p>${esc(c.body)}</p><span class="muted sm">${timeAgo(c.created_at)}</span></div>
           <button class="icon-btn" data-del="${c.id}" aria-label="Delete comment">${icon.trash}</button></li>`).join('')}</ul>`
         : '<p class="muted">No comments yet. Share the link and listeners can leave notes at exact moments.</p>'}
       <form class="comment-form"><input class="time-input" name="at" value="${fmtTime(atTime ?? (player.current?.id === t.id ? player.time() : 0))}" aria-label="Time">

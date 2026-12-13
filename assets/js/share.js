@@ -3,6 +3,8 @@ import { icon, esc, toast, tilt, fmtTime, fmtBytes, timeAgo, coverStyle, vinylHT
 import { player, isMidi } from './player.js';
 import { mountVinyl3D } from './vinyl3d.js';
 let hero3d = null;
+import { initContent } from './content.js';
+initContent();
 
 const $ = (s, r = document) => r.querySelector(s);
 let data = null, session = null, slug = '', pw = null;
@@ -51,8 +53,8 @@ function showPassword(res) {
   document.title = `${res.name} · Tracklist`;
   $('#share').innerHTML = `<form class="gate glass" id="pwForm">
       <span class="gate-lock">${icon.lock}</span>
-      <p class="eyebrow-serif">${esc(res.kind)}${res.owner ? ` by ${esc(res.owner)}` : ''}</p>
-      <h1>${esc(res.name)}</h1>
+      <p class="eyebrow-serif">${esc(res.kind)}${res.owner ? ` by <span data-user>${esc(res.owner)}</span>` : ''}</p>
+      <h1 data-user>${esc(res.name)}</h1>
       <p class="muted">This ${esc(res.kind)} is password protected.</p>
       <label class="field"><span>Password</span><input name="pw" type="password" autocomplete="off" required></label>
       <p class="form-error" role="alert">${pw ? 'Wrong password. Try again.' : ''}</p>
@@ -85,15 +87,15 @@ function render() {
     ? folderHTML(node.cover_url, node.id, 'lg')
     : vinylHTML(node.cover_url, node.id, { size: 'lg', spinning: player.playing && player.current?.projectId === node.id });
   const count = node.kind === 'folder' ? `${node.children.length} item${node.children.length === 1 ? '' : 's'}` : `${node.tracks.length} track${node.tracks.length === 1 ? '' : 's'}`;
-  const crumbs = trail.length > 1 ? `<nav class="crumbs share-crumbs">${trail.map((n, i) => `${i ? '<span class="crumb-sep">/</span>' : ''}<a class="crumb" href="#${encodeURIComponent(slug)}${i ? '/' + n.id : ''}">${esc(n.name)}</a>`).join('')}</nav>` : '';
+  const crumbs = trail.length > 1 ? `<nav class="crumbs share-crumbs">${trail.map((n, i) => `${i ? '<span class="crumb-sep">/</span>' : ''}<a class="crumb" data-user href="#${encodeURIComponent(slug)}${i ? '/' + n.id : ''}">${esc(n.name)}</a>`).join('')}</nav>` : '';
 
   $('#share').innerHTML = `${crumbs}
     <section class="share-hero">
       <div class="share-visual" data-id="${node.id}">${visual}</div>
       <div class="share-text">
-        <p class="eyebrow-serif">${esc(node.kind)} by ${esc(data.owner || 'a producer')}</p>
-        <h1>${esc(node.name)}</h1>
-        ${node.description ? `<p class="muted">${esc(node.description)}</p>` : ''}
+        <p class="eyebrow-serif">${esc(node.kind)} by <span data-user>${esc(data.owner || 'a producer')}</span></p>
+        <h1 data-user>${esc(node.name)}</h1>
+        ${node.description ? `<p class="muted" data-user>${esc(node.description)}</p>` : ''}
         <div class="chips"><span class="chip">${node.kind === 'folder' ? icon.folder : icon.disc}${count}</span>
           <span class="chip">${icon.play}${node.play_count || 0} plays</span>
           <span class="chip">${data.allow_download ? icon.download + 'Downloads allowed' : icon.lock + 'Listen only'}</span></div>
@@ -135,14 +137,14 @@ function childCard(c) {
     : vinylHTML(c.cover_url, c.id);
   const n = c.kind === 'folder' ? `${c.children.length} items` : `${c.tracks.length} tracks`;
   return `<article class="card card-${c.kind}" data-child="${c.id}" tabindex="0"><div class="card-visual">${visual}</div>
-    <div class="card-meta"><div class="card-title"><b>${esc(c.name)}</b></div><span class="card-sub">${n}</span></div></article>`;
+    <div class="card-meta"><div class="card-title"><b data-user>${esc(c.name)}</b></div><span class="card-sub">${n}</span></div></article>`;
 }
 
 function trackRow(t, i) {
   const on = player.current?.id === t.id;
   return `<li class="track ${on ? 'now' : ''}" data-track="${t.id}">
     <button class="track-play" aria-label="Play ${esc(t.title)}">${on && player.playing ? icon.pause : icon.play}<span class="track-num">${i + 1}</span></button>
-    <div class="track-main"><b class="track-title">${esc(t.title)}</b>
+    <div class="track-main"><b class="track-title" data-user>${esc(t.title)}</b>
       <span class="muted sm">${isMidi(t) ? icon.piano + 'MIDI' : (t.mime || '').includes('wav') ? 'WAV' : 'MP3'} · ${fmtBytes(t.size)}</span></div>
     <span class="track-plays muted sm">${icon.play}${t.play_count || 0}</span>
     <button class="icon-btn" data-c aria-label="Comments" aria-expanded="false">${icon.chat}<em class="mini-count">${t.comments.length || ''}</em></button>
@@ -165,7 +167,7 @@ function bindTracks(node) {
 
 function drawComments(box, node, t, at = null) {
   box.innerHTML = `${t.comments.length ? `<ul class="comments">${t.comments.map((c) => `<li><button class="chip chip-sm" data-seek="${c.at_seconds}">${fmtTime(c.at_seconds)}</button>
-      <div><b>${esc(c.author_name)}</b><p>${esc(c.body)}</p><span class="muted sm">${timeAgo(c.created_at)}</span></div></li>`).join('')}</ul>` : '<p class="muted sm">No comments yet. Be the first.</p>'}
+      <div data-user><b>${esc(c.author_name)}</b><p>${esc(c.body)}</p><span class="muted sm">${timeAgo(c.created_at)}</span></div></li>`).join('')}</ul>` : '<p class="muted sm">No comments yet. Be the first.</p>'}
     <form class="comment-form">
       ${session ? '' : '<input name="name" placeholder="Your name" maxlength="40" aria-label="Your name">'}
       <input class="time-input" name="at" value="${fmtTime(at ?? (player.current?.id === t.id ? player.time() : 0))}" aria-label="Time in the track">

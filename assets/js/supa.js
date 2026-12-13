@@ -29,7 +29,7 @@ export async function currentUser() {
 
 export function errText(e) {
   const m = (e && (e.message || e.error_description || e.msg)) || String(e || 'Something went wrong');
-  if (m.includes('FREE_LIMIT')) return 'Free accounts can store up to 40 tracks. Premium removes the limit.';
+  if (m.includes('FREE_LIMIT')) return `Free accounts can store up to ${(m.match(/up to (\d+)/) || [])[1] || 30} tracks. Premium removes the limit.`;
   if (m.includes('Invalid login')) return 'Wrong email or password.';
   if (m.includes('mime type') || m.includes('invalid_mime')) return 'Only .mp3, .wav and .midi files are allowed.';
   if (m.includes('exceeded the maximum allowed size') || m.includes('Payload too large')) return 'That file is too big (50 MB max).';

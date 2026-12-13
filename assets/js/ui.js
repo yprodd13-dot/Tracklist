@@ -1,4 +1,5 @@
 // Small shared UI helpers: icons, toasts, modals, formatting.
+import { asset } from './content.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -188,6 +189,8 @@ export function fallbackCover(seed = '') {
 }
 
 export function coverStyle(url, seed) {
+  const d = asset('defaultCover');
+  if (!url && d) url = d;
   return url ? `background-image:url('${esc(url)}')` : `background-image:${fallbackCover(seed)}`;
 }
 

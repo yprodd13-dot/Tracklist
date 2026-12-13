@@ -29,9 +29,17 @@ export async function mountBlobScene(canvas, opts = {}) {
   let settings = { colorA: '#FF9A62', colorB: '#FF2E7E', blobCount: 7, rings: true, ...opts };
 
   // centrepiece record
-  const vinyl = await buildVinyl(THREE, { labelText: (settings.title || 'TRACKLIST').slice(0, 12), sleeve: false });
-  vinyl.group.scale.setScalar(2.7);
-  world.add(vinyl.group);
+  let vinyl, labelKey = '';
+  async function buildRecord() {
+    const key = `${settings.labelText || settings.title}|${settings.labelImage || ''}|${settings.colorA}|${settings.colorB}`;
+    if (key === labelKey) return;
+    labelKey = key;
+    const v = await buildVinyl(THREE, { labelText: String(settings.labelText || settings.title || 'TRACKLIST').slice(0, 12), cover: settings.labelImage || null, sleeve: false });
+    v.group.scale.setScalar(2.7);
+    if (vinyl) world.remove(vinyl.group);
+    vinyl = v; world.add(v.group);
+  }
+  await buildRecord();
 
   const slots = [
     [-7.6, 3.9, -2, 1.5], [6.6, 3.6, -3, 1.9], [-5.2, -3.3, 1, 1.25], [5.4, -3.4, 0.5, 1.05],
@@ -115,7 +123,7 @@ export async function mountBlobScene(canvas, opts = {}) {
   frame();
 
   return {
-    update(next) { settings = { ...settings, ...next }; build(); },
+    update(next) { settings = { ...settings, ...next }; build(); buildRecord(); },
     destroy() { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); removeEventListener('pointermove', onMove); renderer.dispose(); },
   };
 }

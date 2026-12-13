@@ -3,23 +3,29 @@ import { mergeWelcome } from './defaults.js';
 import { icon, esc, tilt, folderHTML, vinylHTML } from './ui.js';
 import { openAuth } from './auth.js';
 import { mountBlobScene } from './scene3d.js';
+import { initContent, getContent, onContent, asset } from './content.js';
+initContent();
 
 const params = new URLSearchParams(location.search);
 const preview = params.get('preview') === '1';
-let scene = null, sceneLoading = false;
+let scene = null, sceneLoading = false, lastS = null, freeLimit = 30;
 
 function applyTheme(s) {
+  const t = getContent().theme || {};
+  s.colorA = t.colorA || s.colorA; s.colorB = t.colorB || s.colorB; s.colorInk = t.colorInk || s.colorInk;
   const r = document.documentElement.style;
   r.setProperty('--a', s.colorA); r.setProperty('--b', s.colorB); r.setProperty('--ink', s.colorInk);
+  s.labelImage = asset('recordLabel');
   document.body.classList.remove('layout-center', 'layout-panel', 'layout-split');
   document.body.classList.add(`layout-${['center', 'panel', 'split'].includes(s.layout) ? s.layout : 'split'}`);
 }
 
 function render(s) {
+  lastS = s;
   applyTheme(s);
   document.querySelectorAll('[data-bind]').forEach((el) => {
     const v = s[el.dataset.bind];
-    if (typeof v === 'string') el.textContent = v;
+    if (typeof v === 'string') el.textContent = v.replaceAll('{limit}', freeLimit);
   });
   document.querySelector('.announce').hidden = !s.announcement;
 
@@ -42,7 +48,7 @@ function render(s) {
   ];
   document.getElementById('showcaseRail').innerHTML = demos.map((d, i) => `
     <figure class="shelf-item" style="--i:${i}">
-      ${d.kind === 'project' ? vinylHTML(null, d.name, { spinning: d.spin }) : folderHTML(null, d.name)}
+      ${d.kind === 'project' ? vinylHTML(asset('showcase' + (i + 1)), d.name, { spinning: d.spin }) : folderHTML(asset('showcase' + (i + 1)), d.name)}
       <figcaption><b>${esc(d.name)}</b><span>${d.meta}</span></figcaption>
     </figure>`).join('');
   document.querySelectorAll('.shelf-item > .vinyl, .shelf-item > .folder3d').forEach((el) => tilt(el, 18));
@@ -65,10 +71,11 @@ async function init() {
   setupBanner(); waveBars();
   let saved = null;
   if (isConfigured) {
-    const { data } = await sb.from('site_settings').select('value').eq('key', 'welcome').maybeSingle();
-    saved = data?.value;
+    const { data } = await sb.from('site_settings').select('key, value').in('key', ['welcome', 'limits']);
+    (data || []).forEach((r) => { if (r.key === 'welcome') saved = r.value; if (r.key === 'limits' && r.value?.free_tracks) freeLimit = r.value.free_tracks; });
   }
   render(mergeWelcome(saved));
+  onContent(() => { if (lastS) render(lastS); });
 
   const { data: { session } } = isConfigured ? await sb.auth.getSession() : { data: { session: null } };
   const signedIn = !!session && !preview;

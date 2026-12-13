@@ -47,6 +47,7 @@ select id, 'owner' from auth.users where email = 'YOUR@EMAIL.COM';
 
 From the control room you can:
 - see stats for users, tracks, storage and plays
+- change any text on the site (click-to-edit), upload your logo, tab icon and images, and set colours and fonts for the whole site
 - switch **Premium** on or off for any account
 - **create new admin accounts**, or make existing users admins (only the owner can remove admins)
 - **edit the welcome page** with a live preview: text, colours, layout (Centered / Glass panel / Split), the 3D blobs and chrome springs, feature cards, steps and pricing
@@ -68,7 +69,7 @@ The control room is protected by your admin login. It isn't linked anywhere on t
 | Files | Only .mp3, .wav and .midi, up to 50 MB each. The storage bucket rejects anything else too. |
 | Player | Waveform player for mp3/wav, and a piano roll with built-in synth playback for MIDI. Comments show as pins on the waveform. |
 | Versions | Replace a track's audio. Older versions stay in the history and can be played or restored. |
-| Free limit | 40 tracks per free account, enforced by the database. Premium (switched on by an admin) is unlimited. |
+| Free limit | 30 tracks per free account by default (change it in the control room under Users & Premium), enforced by the database. Premium (switched on by an admin) is unlimited. |
 | Activity | Notifications when someone saves your item, comments, or starts listening (at most one listening alert per item every 30 minutes). |
 
 ### Honest limits
